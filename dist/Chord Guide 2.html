@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Chord Guide · 和弦预览</title>
+<style>
+*{box-sizing:border-box}
+:root{--mint:#8af0c7;--muted:#a3b0bf;--line:#303842;--panel:#1b2028;--row:clamp(25px,3.8vh,40px)}
+body{margin:0;background:#101419;color:#f1f5f8;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(1380px,95vw);margin:0 auto;padding:22px 0 30px}
+header,.bar,.buttons,.legend,footer,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar,footer{justify-content:space-between}
+header{margin-bottom:22px}
+.brand b{font-size:23px;letter-spacing:-.7px}
+.brand span{font-size:13px;border-left:1px solid #444e59;padding-left:14px}
+.brand em{font:600 12px Consolas,monospace;color:var(--mint);letter-spacing:.4px}
+svg{width:34px;height:34px}
+label,.legend,footer,header span,small{color:var(--muted);font-size:13px}
+label{display:grid;gap:7px;min-width:0}
+.controls{display:grid;grid-template-columns:minmax(76px,.7fr) minmax(115px,1.4fr) minmax(96px,1fr) minmax(112px,1fr) 2fr 2fr;gap:12px}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:end;margin-top:15px}
+select,input,button{min-width:0;border:1px solid #39434f;background:#202731;color:inherit;border-radius:7px;font:inherit;height:39px;padding:0 11px}
+select,input{width:100%;font-size:14px;color:#f1f5f8}
+select,button,summary{cursor:pointer}
+input{font:600 19px/1 Consolas,monospace;letter-spacing:1px;background:#12171c}
+input,button{height:45px}
+button{font-weight:600;padding:0 19px}
+button:hover,select:hover{border-color:#788590}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.primary{border:0;background:var(--mint);color:#112c25}
+.primary:hover{background:#b3f5da}
+button:disabled{opacity:.4;cursor:not-allowed}
+.editor,.score{border-radius:13px;border:1px solid var(--line);background:var(--panel)}
+.editor{padding:18px 20px}
+.bar{margin:22px 2px 12px}
+.bar b{font-size:16px}
+.legend{column-gap:18px;row-gap:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;border-radius:3px;width:10px;height:10px;background:var(--ink)}
+.score{display:flex;overflow:auto;overscroll-behavior-x:contain;scrollbar-color:#576675 #1c222b}
+.keyboard{flex:0 0 66px;position:sticky;left:0;z-index:2;background:#171d24;box-shadow:3px 0 8px #0b111b48}
+.measure{flex:1 0 var(--min);min-width:var(--min);display:flex}
+.slot{flex:1;min-width:0;background:#222932;position:relative}
+.slot:after{content:"";position:absolute;inset:0;pointer-events:none;border-left:1px solid #56616e88}
+.slot:not(:first-child):after{border-left:1px dashed #647082}
+.slot:hover{filter:brightness(1.14)}
+.cap{height:54px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 12px;background:#1b222b;border-bottom:1px solid #485361}
+.cap b{font:600 20px Consolas,monospace}
+.cap small{font:12px Consolas,monospace}
+.cap.long b{font-size:16px}
+.key,.lane{display:flex;align-items:center;height:var(--row);font:14px/1 Consolas,monospace}
+.lane{border-bottom:1px solid #11172055;background-image:linear-gradient(to right,transparent calc(100% - 1px),#9dadc113 0);background-size:25% 100%}
+.black{background-color:#191f27}
+.key{justify-content:flex-end;color:#26313e;background:#c2ccd5;border-bottom:1px solid #8795a1;padding-right:9px}
+.key.black{background:#222a33;color:#d3dfe8;width:82%;border-color:#10151b}
+.key.middle{background:var(--mint);font-weight:bold}
+.lane.c{border-bottom:1px solid #56616e}
+.tone{margin:0 2px;border-radius:3px;color:#132028;font-weight:bold;background:var(--ink);width:100%;height:calc(var(--row) - 2px);display:flex;align-items:center;padding:0 8px;gap:6px}
+.tone.bass{border-left:5px solid #ff8887;padding-left:4px}
+.tone sub{font:11px "Microsoft YaHei",sans-serif}
+footer{font-size:12px;margin:11px 2px}
+details{border-top:1px solid var(--line);margin-top:18px;padding:13px 0;color:var(--muted)}
+summary{color:#dce3eb}
+code{background:#262f3a;padding:2px 5px;color:var(--mint);border-radius:4px}
+#message{color:#ffb4a3;margin:12px 0 0}
+#message.good{color:var(--mint)}
+#message:empty{display:none}
+.empty{padding:55px 22px;color:var(--muted)}
+@media(max-width:960px){
+ .controls{grid-template-columns:1fr 1.4fr 1.2fr}
+ .entry{grid-template-columns:1fr 1fr}
+ .entry label{grid-column:span 2}
+ header{gap:6px;margin-bottom:14px}
+ .editor{padding:14px}
+ .keyboard{flex-basis:51px}
+ .legend{column-gap:10px}
+}
+@media(max-width:560px){
+ .controls{grid-template-columns:1fr 1.3fr}
+ button,select{padding:0 6px}
+ .brand{gap:8px}
+}
+</style>
+<main>
+ <header>
+  <div class="brand">
+   <svg viewBox="0 0 36 36" aria-hidden="true" fill="#8af0c7"><rect width="36" height="36" rx="9"/><path d="M7 23H19V27H7ZM11 16H25V20H11ZM17 9H29V13H17Z" fill="#102820"/></svg>
+   <b>Chord Guide</b><em>V2.0</em><span>和弦预览</span>
+  </div>
+  <span>离线工具 · 收藏保存在当前浏览器</span>
+ </header>
+ <div class="editor">
+  <div class="controls">
+   <label>主音<select id="tonic"></select></label>
+   <label>调式<select id="mode"></select></label>
+   <label>级数和弦<select id="kind"><option>三和弦</option><option>七和弦</option></select></label>
+   <label>FL 八度<select id="octave"></select></label>
+   <label>风格预设<select id="preset"></select></label>
+   <label>我的收藏<select id="favorites"></select></label>
+  </div>
+  <div class="entry">
+   <label>和弦进行<input id="progression" spellcheck="false" autocomplete="off" maxlength="4096" value="4 5 3 6 2 5 1" placeholder="4 5 3 6 [2 5] 1"></label>
+   <button id="save">☆ 收藏</button>
+   <button id="copy" class="primary">复制进行</button>
+  </div>
+  <div id="message" role="status"></div>
+ </div>
+ <div class="bar">
+  <b id="summary"></b>
+  <div class="legend" id="legend"></div>
+ </div>
+ <div class="score" id="score" aria-label="和弦内音钢琴卷帘" tabindex="0"></div>
+ <footer>
+  <span>每次只显示一个八度。FL 的 C5 是中央 C。分色仅在本页显示，红边表示指定低音。</span>
+  <span>复制后在 FL 脚本中选好相同的主音、调式、和弦类型和八度，再粘贴进行。</span>
+ </footer>
+ <details>
+  <summary>输入方法与示例</summary>
+  <p><code>4536251</code> 或 <code>4 5 3 6 2 5 1</code> 每个数字占一小节。用 <code>-</code> 延长，用 <code>0</code> 留空。</p>
+  <p><code>[2 5] 1 - 0</code> 第一小节平分给两个和弦。<code>4:maj7 5:7 3:m7 6:m9</code> 为级数指定和弦类型。</p>
+  <p><code>Fmaj7 Gsus4 C/E Cadd9</code> 直接写出和弦名称，切换主音不会改变这些和弦。预设只填入级数，请按需选择调式。</p>
+  <p>收藏会同时记住进行、主音、调式、和弦类型和八度。打开收藏后再次点击星标即可移除。更换浏览器或移动本文件可能无法读取原来的收藏。</p>
+ </details>
+</main>
+<script>
+"use strict";
+const cfg={"modes": ["大调", "自然小调", "和声小调", "旋律小调（上行）", "多利亚", "弗里几亚", "利底亚", "混合利底亚", "洛克里亚"], "scales": [[0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 8, 10], [0, 2, 3, 5, 7, 8, 11], [0, 2, 3, 5, 7, 9, 11], [0, 2, 3, 5, 7, 9, 10], [0, 1, 3, 5, 7, 8, 10], [0, 2, 4, 6, 7, 9, 11], [0, 2, 4, 5, 7, 9, 10], [0, 1, 3, 5, 6, 8, 10]], "chords": {"": [0, 4, 7], "m": [0, 3, 7], "dim": [0, 3, 6], "aug": [0, 4, 8], "5": [0, 7], "sus2": [0, 2, 7], "sus4": [0, 5, 7], "6": [0, 4, 7, 9], "m6": [0, 3, 7, 9], "7": [0, 4, 7, 10], "maj7": [0, 4, 7, 11], "m7": [0, 3, 7, 10], "mMaj7": [0, 3, 7, 11], "dim7": [0, 3, 6, 9], "m7b5": [0, 3, 6, 10], "aug7": [0, 4, 8, 10], "augMaj7": [0, 4, 8, 11], "7sus2": [0, 2, 7, 10], "7sus4": [0, 5, 7, 10], "add9": [0, 4, 7, 14], "madd9": [0, 3, 7, 14], "6/9": [0, 4, 7, 9, 14], "m6/9": [0, 3, 7, 9, 14], "9": [0, 4, 7, 10, 14], "maj9": [0, 4, 7, 11, 14], "m9": [0, 3, 7, 10, 14], "9sus4": [0, 5, 7, 10, 14], "11": [0, 4, 7, 10, 14, 17], "m11": [0, 3, 7, 10, 14, 17], "13": [0, 4, 7, 10, 14, 17, 21], "maj13": [0, 4, 7, 11, 14, 17, 21], "m13": [0, 3, 7, 10, 14, 17, 21], "7b5": [0, 4, 6, 10], "7b9": [0, 4, 7, 10, 13], "7#9": [0, 4, 7, 10, 15], "maj7#11": [0, 4, 7, 11, 18]}, "aliases": {"": "", "m": "m", "dim": "dim", "aug": "aug", "5": "5", "sus2": "sus2", "sus4": "sus4", "6": "6", "m6": "m6", "7": "7", "maj7": "maj7", "m7": "m7", "mmaj7": "mMaj7", "dim7": "dim7", "m7b5": "m7b5", "aug7": "aug7", "augmaj7": "augMaj7", "7sus2": "7sus2", "7sus4": "7sus4", "add9": "add9", "madd9": "madd9", "6/9": "6/9", "m6/9": "m6/9", "9": "9", "maj9": "maj9", "m9": "m9", "9sus4": "9sus4", "11": "11", "m11": "m11", "13": "13", "maj13": "maj13", "m13": "m13", "7b5": "7b5", "7b9": "7b9", "7#9": "7#9", "maj7#11": "maj7#11", "maj": "", "major": "", "min": "m", "minor": "m", "min7": "m7", "min9": "m9", "min11": "m11", "min13": "m13", "-7": "m7", "sus": "sus4", "7sus": "7sus4", "9sus": "9sus4", "o": "dim", "°": "dim", "o7": "dim7", "°7": "dim7", "ø": "m7b5", "ø7": "m7b5", "m7(b5)": "m7b5", "+": "aug", "+7": "aug7", "7#5": "aug7", "maj7#5": "augMaj7", "△": "maj7", "△7": "maj7", "δ": "maj7", "δ7": "maj7", "m(maj7)": "mMaj7", "69": "6/9", "m69": "m6/9"}, "presets": [["流行 4536251 延长", "4 5 3 6 2 5 1 -"], ["流行 1564", "1 5 6 4"], ["流行 6415", "6 4 1 5"], ["流行 1645", "1 6 4 5"], ["R&B 4321（建议七和弦）", "4 3 2 1"], ["R&B 4362（建议七和弦）", "4 3 6 2"], ["R&B 3625（建议七和弦）", "3 6 2 5"], ["爵士 251 延长（大调）", "2 5 1 -"], ["爵士 1625 半小节（大调）", "[1 6] [2 5]"], ["爵士 251（和声小调）", "[2 5] 1"], ["Trap 16 延长（自然小调）", "1 - 6 -"], ["Trap 1767（自然小调）", "1 7 6 7"], ["Trap 1217（弗里几亚）", "1 2 1 7"], ["摇滚 1741（混合利底亚）", "1 7 4 1"], ["放克 14（多利亚）", "1 4"], ["舞曲 1637（自然小调）", "1 6 3 7"], ["民谣 1451（大调）", "1 4 5 1"], ["卡农 15634145（大调）", "1 5 6 3 4 1 4 5"]], "keys": ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B", "C#", "D#", "Gb", "G#", "A#"]};
+function parseProgression(text, tonic, modeIndex, sevenths) {
+  function fail(msg) { throw new Error(msg); }
+  function normalize(s) {
+    return s.replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xfee0))
+      .replace(/♯/g,'#').replace(/♭/g,'b').replace(/【/g,'[').replace(/】/g,']')
+      .replace(/[—–−]/g,'-').replace(/->|→/g,' ');
+  }
+  if (typeof text!=='string'||!text.trim()) fail("请输入和弦进行，例如 4 5 3 6 2 5 1");
+  if (text.length>4096) fail("和弦进行不能超过 4096 个字符");
+  if (!Number.isInteger(modeIndex)||!cfg.scales[modeIndex]) fail("请选择有效调式");
+  const letters="CDEFGAB", natural=c=>cfg.scales[0][letters.indexOf(c)];
+  function note(s) {
+    if (!/^[A-Ga-g](?:bb?|##?)?$/.test(s)) fail("音名无效，请使用 C、F# 或 Bb 这样的写法");
+    const name=s[0].toUpperCase()+s.slice(1);
+    return [name,(natural(name[0])+12+(s[1]==='b'?-1:1)*(s.length-1))%12];
+  }
+  const [key,base]=note(normalize(tonic.trim()));
+  const scale=cfg.scales[modeIndex].map((offset,i)=>{
+    const pc=(base+offset)%12, letter=letters[(letters.indexOf(key[0])+i)%7];
+    const delta=(pc-natural(letter)+18)%12-6;
+    return [letter+(delta>0?'#':'b').repeat(Math.abs(delta)),pc];
+  });
+  function quality(suffix) {
+    if (/^M(?:7|9|13)?$/.test(suffix)) suffix='maj'+suffix.slice(1);
+    if (suffix==='mM7') suffix='mMaj7';
+    const s=suffix.toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(cfg.aliases,s)) fail("不支持和弦后缀「"+suffix+"」");
+    return cfg.aliases[s];
+  }
+  function chord(s) {
+    let bass=null,bassName="",degree=null,name,root,q;
+    const slash=s.lastIndexOf('/');
+    if (slash>=0 && !s.endsWith("6/9")) {
+      [bassName,bass]=note(s.slice(slash+1));
+      s=s.slice(0,slash);
+    }
+    if (!s) fail("斜线前缺少和弦");
+    if (/^[1-7]/.test(s)) {
+      degree=Number(s[0]);
+      const i=degree-1;
+      [name,root]=scale[i];
+      if (s.length===1) {
+        const steps=(sevenths?[0,2,4,6]:[0,2,4]).map(j=>(scale[(i+j)%7][1]-root+12)%12);
+        q=Object.keys(cfg.chords).find(k=>cfg.chords[k].join()===steps.join());
+        if(q===undefined) fail("无法计算当前和弦");
+      } else {
+        const suffix=s.slice(1).replace(/^:/,'');
+        if (!suffix) fail("冒号后缺少和弦类型");
+        q=quality(suffix);
+      }
+    } else {
+      const head=s.match(/^.[b#]*/)[0];
+      [name,root]=note(head);
+      q=quality(s.slice(head.length));
+    }
+    const intervals=cfg.chords[q], pcs=intervals.map(x=>(root+x)%12);
+    if (bass!==null&&!pcs.includes(bass)) pcs.push(bass);
+    return {name:name+q+(bassName?'/'+bassName:''),root,pcs,bass,degree,intervals};
+  }
+  const tokens=normalize(text).replace(/[,、;|]/g,' ').replace(/[[\]]/g,' $& ').match(/\S+/g)||[];
+  let group=null;
+  const bars=[];
+  for (const t of tokens) {
+    if (t==='[') {
+      if (group) fail("方括号不能嵌套");
+      group=[]; continue;
+    }
+    if (t===']') {
+      if (!group) fail("多出了右方括号 ]");
+      if (!group.length) fail("方括号内需要和弦，空小节请用 0");
+      bars.push(group);group=null;continue;
+    }
+    for (const s of (/^\d+$|^-+$/.test(t)?t:[t])) {
+      const bar=bars.length+1;
+      if (bar>512) fail("每次最多处理 512 小节");
+      let event=null;
+      if (s==='-') {
+        if (!bars.length&&(!group||!group.length)) fail("第一个和弦不能是延长符 -");
+        event='-';
+      } else if (s!=='0') {
+        if (/^[89]$/.test(s)) fail("第 "+bar+" 小节的级数无效，请使用 1 至 7，空小节用 0");
+        try {event=chord(s);} catch(e){fail("第 "+bar+" 小节「"+s+"」"+e.message);}
+      }
+      if (group) {
+        if (group.length>=16) fail("第 "+bar+" 小节超过 16 个分段");
+        group.push(event);
+      } else bars.push([event]);
+    }
+  }
+  if (group) fail("方括号未闭合，请补上 ]");
+  if (!bars.length) fail("请输入至少一个和弦或空小节");
+  return bars;
+}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+function element(parent,tag,cls,text){
+  const item=document.createElement(tag);
+  if(cls) item.className=cls;
+  if(text!==undefined) item.textContent=text;
+  parent.appendChild(item);
+  return item;
+}
+function options(id,items){
+  $(id).replaceChildren(...items.map((t,i)=>new Option(t,String(i))));
+}
+const roles=[['根音','#85ecc1'],['三音','#89c9ff'],['五音','#c5adff'],['七音','#ffca79'],['其他音','#f6aeda'],['指定低音','#ff8887']];
+for(const [label,color] of roles){
+  const item=element($('legend'),'span');
+  element(item,'i').style.setProperty('--ink',color);
+  item.append(label);
+}
+const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function role(chord,pc){
+  const n=chord.intervals[chord.pcs.indexOf(pc)];
+  if(n===undefined) return 5;
+  if(n===0) return 0;
+  if(n===3||n===4) return 1;
+  if(n>=6&&n<=8) return 2;
+  if(n===10||n===11||(n===9&&chord.intervals.includes(6))) return 3;
+  return 4;
+}
+function render(bars, octave) {
+  const roll=$('score'), stage=document.createDocumentFragment();
+  const piano=element(stage,'div','keyboard');
+  element(piano,'div','cap','FL');
+  const rows=[];
+  for(let pc=11;pc>=0;pc--){
+    const name=names[pc]+octave, style=names[pc].length>1?' black':pc===0?' c':'';
+    rows.push({pc,name,style});
+    element(piano,'div','key'+style+(pc===0&&octave===5?' middle':''),name);
+  }
+  // Keep bar boundaries equally spaced even when one bar has several changes.
+  const minBar=Math.max(...bars.map(events=>events.length*Math.max(
+    108,...events.map(e=>e&&e.name?e.name.length*10+60:0))));
+  let last=null;
+  bars.forEach((events,b)=>{
+    const measure=element(stage,'div','measure');
+    measure.style.setProperty('--min',minBar+'px');
+    events.forEach((event,i)=>{
+      const hold=event==='-';
+      if(!hold) last=event;
+      const slot=element(measure,'div','slot');
+      const label=last?last.name:'空';
+      const cap=element(slot,'div','cap'+(label.length>4?' long':''));
+      element(cap,'small','',i?'·'+(i+1):String(b+1).padStart(2,'0'));
+      element(cap,'b','',hold?'—':label).title=hold?'延长 '+label:label;
+      for(const {pc,name,style} of rows){
+        const lane=element(slot,'div','lane'+style);
+        if(!last||!last.pcs.includes(pc)) continue;
+        const r=role(last,pc),bass=last.bass===pc;
+        const tone=element(lane,'div','tone'+(bass?' bass':''),name);
+        tone.style.setProperty('--ink',roles[r][1]);
+        tone.title=label+' · '+roles[r][0]+(bass?' · 指定低音':'');
+        if(bass) element(tone,'sub','','低音');
+      }
+    });
+  });
+  roll.replaceChildren(stage);
+}
+options('tonic',cfg.keys);
+$('tonic').selectedIndex=cfg.keys.indexOf('C');
+options('mode',cfg.modes);
+function octaveLabel(octave){return 'C'+octave+' – B'+octave;}
+options('octave',Array.from({length:9},(_,i)=>octaveLabel(i+1)));
+$('octave').selectedIndex=4;
+options('preset',['自定义',...cfg.presets.map(p=>p[0])]);
+const storageKey='fl-chord-guide.favorites.2';
+let favorites=[];
+function message(text,ok=false){
+  $('message').className=ok?'good':'';
+  $('message').textContent=text;
+}
+function state(){
+  return {text:$('progression').value.trim(),tonic:cfg.keys[$('tonic').selectedIndex],
+    mode:$('mode').selectedIndex,sevenths:$('kind').selectedIndex===1,octave:$('octave').selectedIndex+1};
+}
+function title(s){
+  return s.tonic+' '+cfg.modes[s.mode]+(s.sevenths?' 七和弦':' 三和弦')+' · '+octaveLabel(s.octave);
+}
+function findFavorite(s){
+  return favorites.findIndex(f=>f.text===s.text&&f.tonic===s.tonic&&f.mode===s.mode&&f.sevenths===s.sevenths&&f.octave===s.octave);
+}
+function updateFavorites(){
+  options('favorites',[favorites.length?'打开收藏':'暂无收藏',...favorites.map(f=>title(f)+' · '+f.text)]);
+}
+function refresh(){
+  const s=state(),i=findFavorite(s);
+  $('favorites').selectedIndex=i+1;
+  $('save').textContent=i<0?'☆ 收藏':'★ 移除收藏';
+  message('');
+  try {
+    const bars=parseProgression(s.text,s.tonic,s.mode,s.sevenths);
+    $('summary').textContent=title(s)+' · '+bars.length+' 小节';
+    render(bars,s.octave);
+    $('copy').disabled=$('save').disabled=false;
+  } catch(e){
+    $('summary').textContent='检查和弦进行';
+    $('score').replaceChildren();
+    element($('score'),'div','empty',e.message);
+    $('copy').disabled=$('save').disabled=true;
+  }
+}
+let unavailable=false;
+try{
+  const data=JSON.parse(localStorage.getItem(storageKey)||'[]');
+  favorites=data.filter(s=>s&&typeof s.text==='string'&&cfg.keys.includes(s.tonic)&&
+    Number.isInteger(s.mode)&&cfg.modes[s.mode]&&typeof s.sevenths==='boolean')
+    .map(s=>({...s,octave:Number.isInteger(s.octave)&&s.octave>=1&&s.octave<=9?s.octave:5}));
+} catch(e) {unavailable=true;}
+updateFavorites();
+for(const id of ['tonic','mode','kind','octave']) $(id).onchange=refresh;
+$('progression').oninput=()=>{$('preset').selectedIndex=0;refresh();};
+$('preset').onchange=()=>{
+  const preset=cfg.presets[$('preset').selectedIndex-1];
+  if(preset) $('progression').value=preset[1];
+  refresh();
+};
+$('favorites').onchange=()=>{
+  const f=favorites[$('favorites').selectedIndex-1];
+  if(!f) return;
+  $('progression').value=f.text;
+  $('tonic').selectedIndex=cfg.keys.indexOf(f.tonic);
+  $('mode').selectedIndex=f.mode;
+  $('kind').selectedIndex=Number(f.sevenths);
+  $('octave').selectedIndex=f.octave-1;
+  $('preset').selectedIndex=0;
+  refresh();
+};
+$('save').onclick=()=>{
+  const s=state(),i=findFavorite(s);
+  if(i<0) favorites.unshift(s);
+  else favorites.splice(i,1);
+  updateFavorites();refresh();
+  try{
+    localStorage.setItem(storageKey,JSON.stringify(favorites));
+    message(i<0?'已加入本地收藏':'已移除收藏',true);
+  }catch(e){message('当前浏览器禁止写入，收藏变更仅本次打开时有效。');}
+};
+$('copy').onclick=async()=>{
+  const s=state();
+  try{
+    await navigator.clipboard.writeText(s.text);
+  }catch(e){
+    $('progression').select();
+    try{if(!document.execCommand('copy')) throw Error();}
+    catch(ignored){message('已选中进行，请按 Ctrl+C 复制。');return;}
+  }
+  message('已复制和弦进行。请在 FL 中手动选择 '+title(s)+'。',true);
+};
+refresh();
+if(unavailable) message('本地收藏不可用，请检查浏览器存储权限。');
+</script>
+</html>
