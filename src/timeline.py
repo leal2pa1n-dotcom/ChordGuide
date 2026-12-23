@@ -145,7 +145,7 @@ def build_plan(bars, ppq, num, den, changes, start, span, display, existing, bas
     return rows
 
 
-def guide_plan(bars, ppq, num, den, changes, start, span, existing, octave, full, group):
+def guide_plan(bars, ppq, num, den, changes, start, span, existing, octave, full, group, color=None):
     """One fixed FL octave. A note specification is (time, number, length, color, group)."""
     if not 1 <= octave <= 9 or not 1 <= group <= 65535:
         raise ValueError("没有可用的音符组，或八度超出范围")
@@ -168,8 +168,8 @@ def guide_plan(bars, ppq, num, den, changes, start, span, existing, octave, full
         marks.append((tick, 0, label, 0, ""))
         for pc in chord["pcs"]:
             degree = (pc - chord["root"]) % 12
-            color = 15 if degree == 0 else 14 if degree in (3, 4) else 13 if degree in (6, 7, 8) else 12
-            notes.append((stop - length, octave * 12 + pc, length, color, group))
+            role = 15 if degree == 0 else 14 if degree in (3, 4) else 13 if degree in (6, 7, 8) else 12
+            notes.append((stop - length, octave * 12 + pc, length, role if color is None else color, group))
     if not marks:
         raise ValueError("请至少填写一个和弦，需要清空时请选择清除标注")
     if len(marks) > 1024:

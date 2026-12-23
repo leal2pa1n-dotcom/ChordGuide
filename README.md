@@ -1,9 +1,9 @@
-# Chord Guide 2.0
+# Chord Guide 2.1
 
 FL Studio 钢琴卷帘（Piano roll）和弦标注脚本 + 离线彩色预览页。
 FL Studio Piano Roll chord annotation script + offline color preview page.
 
-[简体中文](#简体中文) | [English](#english) | [下载 / Download](https://github.com/leal2pa1n-dotcom/ChordGuide/releases/latest)
+[简体中文](#简体中文) | [English](#english) | [下载 / Download](https://github.com/leal2pa1n-dotcom/ChordGuide/raw/refs/heads/main/ChordGuide-2.1.zip)
 
 ---
 
@@ -11,11 +11,11 @@ FL Studio Piano Roll chord annotation script + offline color preview page.
 
 ### 这是什么
 
-Chord Guide 2.0 是一个 FL Studio 钢琴卷帘脚本（`.pyscript`）。它按你输入的级数或和弦进行，在当前样式（PAT）里标出和弦的音名和位置，方便你在钢琴卷帘里写和弦。附带一个可离线使用的网页，用来彩色预览进行和收藏。
+Chord Guide 2.1 是一个 FL Studio 钢琴卷帘脚本（`.pyscript`）。它按你输入的级数或和弦进行，在当前样式（PAT）里标出和弦的音名和位置，方便你在钢琴卷帘里写和弦。附带一个可离线使用的网页，用来彩色预览进行和收藏。
 
 ### 安装（Windows / macOS）
 
-1. 从 [Releases](https://github.com/leal2pa1n-dotcom/ChordGuide/releases/latest) 下载 `ChordGuide-2.0.zip` 并解压（或直接下载 `dist/Chord Guide 2.pyscript`）。
+1. 下载 [ChordGuide-2.1.zip](https://github.com/leal2pa1n-dotcom/ChordGuide/raw/refs/heads/main/ChordGuide-2.1.zip) 并解压（或直接下载 `dist/Chord Guide 2.pyscript`）。
 2. 把 `Chord Guide 2.pyscript` 复制到 FL Studio 用户数据目录下的 `Settings/Piano roll scripts`：
    - **Windows**：`文档\Image-Line\FL Studio\Settings\Piano roll scripts`（通常是 `C:\Users\<用户名>\Documents\...`；若「文档」由 OneDrive 接管，则在 `OneDrive\文档` 下）
    - **macOS**：`~/Documents/Image-Line/FL Studio/Settings/Piano roll scripts`
@@ -55,7 +55,11 @@ Chord Guide 2.0 是一个 FL Studio 钢琴卷帘脚本（`.pyscript`）。它按
 
 #### 修改与清除
 
-在原通道重新打开同一个脚本，改进行后确认，将替换当前样式中工具识别出的旧标注。要移除，选「标注方式 → 清除本工具标注」并确认，下次记得切回单八度。保留自创音符和其他标记。勿自行改动提示块的分组、滤波参数、静音状态或标记末尾的 [CG2#数字]，否则清除时可能无法识别。若遇到冲突或错误，按 Esc 取消。必要时立即用 FL 撤销。
+在同一个 PAT 中再次打开脚本，选择「单八度」模式并确认，即可替换当前通道可识别的旧提示块。即使原提示块已删光，仍可重新生成。取消静音的音符会保留。预览显示本次生成和替换的数量。若只想清理，请选「标注方式 → 清除本工具标注」。时间标记由 PAT 共用，其他通道上的静音块需要回到相应通道更新或清理。
+
+「提示块颜色」默认跟随钢琴卷帘画笔，也可固定为色组 1 或沿用 2.0 的和弦分色。FL 的色组同时对应 MIDI 通道，脚本不会重涂已有演奏音符。静音和幽灵显示仍可能使颜色看起来偏暗。
+
+若有选区，先在钢琴卷帘按 Ctrl+D 取消选择，再打开脚本。手动改过的提示块可能无法自动识别。请保留标记末尾的 `[CG2#组号]`。预览有误时按 Esc 取消。
 
 单八度提示使用真实的静音音符，会影响样式长度、框选和部分导出操作。建议使用单独的提示通道，最终导出前清除。若完全不想写入音符，可选「仅文字和音名」或「原生底色 · 全八度」。后者依赖 FL 的音阶设置，在所有八度重复高亮，并可能影响开启了音阶吸附的输入。FL 原生底色无法逐音自定义颜色。
 
@@ -82,7 +86,7 @@ macOS / Linux 下把 `python` 换成 `python3`。若 Playwright 找不到浏览�
 - `tests/` — 单元测试、宿主探测脚本与离线页面检查
 - `build.py` — 按顺序拼接 `src/` 生成 `dist/`
 - `HANDOFF.md` — 开发交接笔记（中文）
-- `ChordGuide-2.0.zip` — 发布包（源码 + 成品 + 文档）
+- `ChordGuide-2.1.zip` — 发布包（源码 + 成品 + 文档）
 - `LICENSE` — MIT 许可证
 
 ### 参考
@@ -101,11 +105,11 @@ macOS / Linux 下把 `python` 换成 `python3`。若 Playwright 找不到浏览�
 
 ### What it is
 
-Chord Guide 2.0 is an FL Studio Piano Roll script (`.pyscript`). Based on the Roman-numeral progression or chord names you enter, it marks chord tones and positions in the current pattern so you can write chords in the piano roll. It also includes an offline web page for previewing progressions in color and saving favorites.
+Chord Guide 2.1 is an FL Studio Piano Roll script (`.pyscript`). Based on the Roman-numeral progression or chord names you enter, it marks chord tones and positions in the current pattern so you can write chords in the piano roll. It also includes an offline web page for previewing progressions in color and saving favorites.
 
 ### Installation (Windows / macOS)
 
-1. Download `ChordGuide-2.0.zip` from [Releases](https://github.com/leal2pa1n-dotcom/ChordGuide/releases/latest) and extract it (or grab `dist/Chord Guide 2.pyscript` directly).
+1. Download [ChordGuide-2.1.zip](https://github.com/leal2pa1n-dotcom/ChordGuide/raw/refs/heads/main/ChordGuide-2.1.zip) and extract it (or grab `dist/Chord Guide 2.pyscript` directly).
 2. Copy `Chord Guide 2.pyscript` into `Settings/Piano roll scripts` inside FL Studio's user data folder:
    - **Windows**: `Documents\Image-Line\FL Studio\Settings\Piano roll scripts` (usually `C:\Users\<you>\Documents\...`; if OneDrive manages Documents, look under `OneDrive\Documents`)
    - **macOS**: `~/Documents/Image-Line/FL Studio/Settings/Piano roll scripts`
@@ -145,7 +149,11 @@ The starting bar is counted from bar 1 of the current pattern. Each cell can be 
 
 #### Editing and clearing
 
-Reopen the same script on the original channel, change the progression and confirm; existing annotations recognized by the tool in the current pattern will be replaced. To remove them, choose 标注方式 → 清除本工具标注 (Mode → Clear this tool's annotations) and confirm; remember to switch back to single octave next time. Your own notes and other markers are preserved. Do not manually alter the marker blocks' grouping, filter parameters, mute state, or the trailing `[CG2#number]` tag, or clearing may fail to recognize them. If you hit a conflict or error, press Esc to cancel, and undo in FL immediately if needed.
+Reopen the script in the same pattern and select a single-octave mode to replace recognized guides on the current channel. You can rebuild after deleting all guide notes. Unmuted notes are preserved. The preview shows how many notes will be added and replaced. Choose 标注方式 → 清除本工具标注 to clear. Time markers are shared across the pattern. Update or clear muted notes on each respective channel.
+
+提示块颜色 follows the current draw color by default. Alternatively, use color group 1 or the four chord-role colors from 2.0. FL color groups also represent MIDI channels, so the script leaves existing performance notes alone. Muted or ghost notes may still appear dimmer.
+
+Clear active selections with Ctrl+D in the Piano Roll before reopening the script. Edited guide notes may no longer be recognized. Keep the trailing `[CG2#number]` marker tag. Press Esc to cancel an incorrect preview.
 
 Single-octave markers are real muted notes and affect pattern length, box selection and some export operations. Using a dedicated marker channel is recommended; clear markers before final export. If you don't want any notes written at all, choose 仅文字和音名 ("Text and note names only") or 原生底色 · 全八度 ("Native color · all octaves"). The latter relies on FL's scale settings, highlights in every octave, and may affect input when Snap to scale is on. Native FL colors cannot be customized per note.
 
@@ -172,7 +180,7 @@ On macOS/Linux use `python3` instead of `python`. If Playwright cannot find a br
 - `tests/` — unit tests, host probe and offline page check
 - `build.py` — concatenates `src/` into `dist/`
 - `HANDOFF.md` — developer handoff notes (Chinese)
-- `ChordGuide-2.0.zip` — release package (source + artifacts + docs)
+- `ChordGuide-2.1.zip` — release package (source + artifacts + docs)
 - `LICENSE` — MIT license
 
 ### References
